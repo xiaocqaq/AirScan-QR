@@ -92,7 +92,7 @@ sudo apt install python3-venv python3-gi python3-gi-cairo \
 ./build-linux.sh
 ```
 
-产物为 `dist-linux/AirScan-QR-<版本>-linux-x86_64.tar.gz`。GitHub Actions 会在推送 `v*` 标签时自动构建并附加这个包到 Release。
+产物为 `dist-linux/AirScan-QR-<版本>-linux-x86_64.tar.gz`。GitHub Actions 会在推送 `master` 时自动构建并创建带提交号的预发布 Release，推送 `v*` 标签时创建正式 Release。
 
 ## 📁 项目结构
 

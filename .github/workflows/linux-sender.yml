@@ -3,6 +3,8 @@ name: Linux sender build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - master
     tags:
       - "v*"
 
@@ -37,8 +39,11 @@ jobs:
           name: AirScan-QR-linux-sender
           path: dist-linux/*.tar.gz
 
-      - name: Attach package to tagged release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.sha) }}
+          name: AirScan-QR ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.sha) }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          generate_release_notes: true
           files: dist-linux/*.tar.gz
