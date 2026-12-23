@@ -717,6 +717,27 @@ function onGitTunnelStatus(message) {
   gitStatus(message);
 }
 initGitBaseUrl();
+async function initPlatformCapabilities() {
+  try {
+    const capabilities = await api('platform_capabilities');
+    if (!capabilities || !capabilities.sender_only) return;
+    ['recv', 'sync', 'tunnel'].forEach(name => {
+      const tab = document.getElementById('tab-' + name);
+      const panel = document.getElementById('panel-' + name);
+      if (tab) tab.style.display = 'none';
+      if (panel) panel.style.display = 'none';
+    });
+    const brand = document.querySelector('.brand');
+    if (brand) {
+      const marker = document.createElement('small');
+      marker.innerText = 'Linux 发送端';
+      brand.appendChild(marker);
+    }
+  } catch (error) {
+    console.warn('平台能力初始化失败', error);
+  }
+}
+window.addEventListener('pywebviewready', initPlatformCapabilities);
 document.getElementById('inputText').addEventListener('keydown', event => {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();

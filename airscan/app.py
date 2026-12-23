@@ -297,7 +297,10 @@ def _fit_overlay_geometry(saved=None, screens=None):
         "x": int(saved.get("x", 0)), "y": int(saved.get("y", 0)),
         "width": width, "height": height,
     }
-    areas = [_screen_work_area(screen) for screen in screens]
+    # GTK 后端在 webview.start() 之前可能还没有填充 screens。使用保守的
+    # 默认工作区，让发送端可以先创建二维码窗口，窗口启动后仍可正常移动。
+    areas = ([_screen_work_area(screen) for screen in screens]
+             if screens else [(0, 0, 1280, 800)])
     scores = [_overlap_area(candidate, area) for area in areas]
     index = max(range(len(areas)), key=scores.__getitem__)
     left, top, right, bottom = areas[index if scores[index] else 0]
@@ -478,6 +481,12 @@ class Api:
     def clear_file(self):
         self._picked_file = None
         return {"ok": True}
+
+    def platform_capabilities(self):
+        """返回前端应启用的功能，Linux 首版只提供发送端。"""
+        if sys.platform.startswith("linux"):
+            return {"platform": "linux", "sender_only": True}
+        return {"platform": sys.platform, "sender_only": False}
 
     def start_send(self, text, grid, err, fps, start_index=1):
         if self._picked_file:
@@ -1228,6 +1237,12 @@ def _quit_app(*_):
 
 def _on_closing():
     """拦截关闭: 非真正退出时隐藏到托盘, 返回 False 取消关闭。"""
+    if sys.platform != "win32":
+        global _really_quit
+        _really_quit = True
+        if _api is not None:
+            _api.shutdown()
+        return True
     if _really_quit:
         return True
     if _window is not None:
@@ -1237,6 +1252,8 @@ def _on_closing():
 
 def _start_tray():
     """在独立线程运行系统托盘 (icon.run 会阻塞)。"""
+    if sys.platform != "win32":
+        return
     import pystray
     from pystray import MenuItem as Item
 

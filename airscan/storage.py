@@ -51,6 +51,11 @@ def default_download_dir(home=None) -> Path:
 
 
 def set_clipboard(text: str):
+    if os.name != "nt":
+        import pyperclip
+        pyperclip.copy(text)
+        return
+
     import win32clipboard
 
     for attempt in range(_CLIPBOARD_RETRY_ATTEMPTS):

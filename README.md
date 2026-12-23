@@ -80,6 +80,20 @@ build.bat
 
 > **注意**：打包前须关闭正在运行的 exe，否则文件被占用会导致打包失败。
 
+## 🐧 Linux 发送端
+
+Linux 首版只开放发送端，支持输入文本、选择文件和二维码广播。接收、窗口抓取、文件夹同步和 Git 隧道仍保留在 Windows 版本中。
+
+本地构建需要 GTK/WebKit2、ZBar 和可用的系统剪贴板命令：
+
+```bash
+sudo apt install python3-venv python3-gi python3-gi-cairo \
+  gir1.2-gtk-3.0 gir1.2-webkit2-4.1 libzbar0 xclip
+./build-linux.sh
+```
+
+产物为 `dist-linux/AirScan-QR-<版本>-linux-x86_64.tar.gz`。GitHub Actions 会在推送 `v*` 标签时自动构建并附加这个包到 Release。
+
 ## 📁 项目结构
 
 ```

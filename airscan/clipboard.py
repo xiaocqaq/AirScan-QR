@@ -45,7 +45,14 @@ def _read_open_clipboard_formats(win32clipboard):
 
 
 def read_clipboard_text():
-    """读取 Windows Unicode 剪贴板文本；无文本或占用时返回 None。"""
+    """读取系统文本剪贴板；不可用、无文本或占用时返回 None。"""
+    if os.name != "nt":
+        try:
+            import pyperclip
+            return pyperclip.paste()
+        except Exception:
+            return None
+
     import win32clipboard
 
     try:

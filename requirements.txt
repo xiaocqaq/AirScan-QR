@@ -3,4 +3,5 @@ pyzbar>=0.1.9
 pillow>=10.0.0
 pywebview>=5.0
 pystray>=0.19
+pyperclip>=1.8
 pywin32>=306; sys_platform == "win32"
